@@ -4,6 +4,7 @@ import java.util.Optional;
 
 import org.springframework.stereotype.Service;
 
+import com.example.partner_service.Config.UserServiceClient;
 import com.example.partner_service.Dto.CreateDeliveryAgentRequest;
 import com.example.partner_service.Dto.CreatePartnerRequest;
 import com.example.partner_service.Dto.CreateVehicleRequest;
@@ -24,14 +25,14 @@ import lombok.RequiredArgsConstructor;
 public class PartnerService {
 
     private final PartnerRepository partnerRepository;
-    private final UserServiceValidation userServiceValidation;
+    private final UserServiceClient userServiceClient;
     private final DeliverAgentRepository deliverRepository;
     private final VechicleRepository vechicleRepository;
 
     public PartnerResponse createPartner(CreatePartnerRequest request,String userId) {
 
         boolean userExists =
-                userServiceValidation.checkUser(userId) != null;
+                userServiceClient.checkUser(userId) != null;
 
         if (!userExists) {
             throw new RuntimeException("User not found");

@@ -39,57 +39,6 @@ public class SecurityConfig {
 
                                 .build();
 
-                // return http
-                // .csrf(ServerHttpSecurity.CsrfSpec::disable)
-                // .formLogin(ServerHttpSecurity.FormLoginSpec::disable)
-                // .httpBasic(ServerHttpSecurity.HttpBasicSpec::disable)
-
-                // .authorizeExchange(exchange -> exchange
-
-                // .pathMatchers("/api/login/**")
-                // .permitAll()
-
-                // .anyExchange()
-                // .authenticated())
-
-                // .build();
-
-                // return http
-                // .csrf(ServerHttpSecurity.CsrfSpec::disable)
-                // .formLogin(ServerHttpSecurity.FormLoginSpec::disable)
-                // .httpBasic(ServerHttpSecurity.HttpBasicSpec::disable)
-
-                // .authorizeExchange(exchange -> exchange
-                // .anyExchange().permitAll())
-
-                // .build();
-
-                // return http
-                // .csrf(ServerHttpSecurity.CsrfSpec::disable)
-                // .formLogin(ServerHttpSecurity.FormLoginSpec::disable)
-                // .httpBasic(ServerHttpSecurity.HttpBasicSpec::disable)
-
-                // .authorizeExchange(exchange -> exchange
-
-                // .pathMatchers("/api/login/**")
-                // .permitAll()
-
-                // .pathMatchers("/admin/**")
-                // .hasRole("ADMIN")
-
-                // .pathMatchers(HttpMethod.POST,"/api/shipments/**")
-                // .hasAuthority("USERS")
-
-                // .anyExchange()
-                // .authenticated())
-
-                // .build();
-
-                // return http
-                // .csrf(ServerHttpSecurity.CsrfSpec::disable)
-                // .authorizeExchange(exchange ->
-                // exchange.anyExchange().permitAll())
-                // .build();
         }
 
         @Bean

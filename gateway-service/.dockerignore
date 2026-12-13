@@ -1,0 +1,12 @@
+# Build output and IDE files must not enter the image build context.
+# The image compiles from src/ inside the build stage, so a local target/ is never needed.
+target/
+.git/
+.gitignore
+.idea/
+*.iml
+.vscode/
+.DS_Store
+*.log
+Dockerfile
+.dockerignore

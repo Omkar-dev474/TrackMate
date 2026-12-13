@@ -1,0 +1,19 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "type": "java",
+            "name": "User Service",
+            "request": "launch",
+            "mainClass": "com.example.user_service.UserServiceApplication",
+            "envFile": "${workspaceFolder}/config-service/src/main/resources/config/.env"
+        },
+        {
+            "type": "java",
+            "name": "Tracking Service",
+            "request": "launch",
+            "mainClass": "com.example.tracking_service.TrackingServiceApplication",
+            "envFile": "${workspaceFolder}/config-service/src/main/resources/config/.env"
+        }
+    ]
+}
