@@ -6,3 +6,4 @@
 # Local environment loader
 .load-env.ps1
 load-env.ps1
+**/*
