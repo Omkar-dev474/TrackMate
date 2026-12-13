@@ -1,9 +1,0 @@
-# Environment variables and secrets
-.env
-.env.*
-!.env.example
-
-# Local environment loader
-.load-env.ps1
-load-env.ps1
-**/*
