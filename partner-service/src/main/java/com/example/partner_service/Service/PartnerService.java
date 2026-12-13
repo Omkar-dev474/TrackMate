@@ -1,6 +1,5 @@
-package com.example.partner_service.Service;
 
-import java.util.Optional;
+package com.example.partner_service.Service;
 
 import org.springframework.stereotype.Service;
 
@@ -17,6 +16,9 @@ import com.example.partner_service.Model.Vehicle;
 import com.example.partner_service.Repository.DeliverAgentRepository;
 import com.example.partner_service.Repository.PartnerRepository;
 import com.example.partner_service.Repository.VechicleRepository;
+import com.example.partner_service.exception.DuplicateResourceException;
+import com.example.partner_service.exception.ResourceNotFoundException;
+
 
 import lombok.RequiredArgsConstructor;
 
@@ -29,13 +31,21 @@ public class PartnerService {
     private final DeliverAgentRepository deliverRepository;
     private final VechicleRepository vechicleRepository;
 
-    public PartnerResponse createPartner(CreatePartnerRequest request,String userId) {
+    // Create Partner
+    public PartnerResponse createPartner(CreatePartnerRequest request, String userId) {
 
-        boolean userExists =
-                userServiceClient.checkUser(userId) != null;
+        // Check whether user exists in user-service
+        Boolean userExists = userServiceClient.checkUser(userId);
 
-        if (!userExists) {
-            throw new RuntimeException("User not found");
+        if (userExists == null || !userExists) {
+            throw new ResourceNotFoundException(
+                    "User not found with ID: " + userId);
+        }
+
+        // Check whether partner already exists for this user
+        if (partnerRepository.existsByUserId(userId)) {
+            throw new DuplicateResourceException(
+                    "Partner already exists for this user");
         }
 
         Partner partner = Partner.builder()
@@ -54,6 +64,7 @@ public class PartnerService {
         return mapToResponse(savedPartner);
     }
 
+    // Map Partner Entity to DTO
     private PartnerResponse mapToResponse(Partner partner) {
 
         return PartnerResponse.builder()
@@ -70,49 +81,73 @@ public class PartnerService {
                 .build();
     }
 
-    public DeliveryAgentResponse createDeliveryAgent(CreateDeliveryAgentRequest request) {
-       
-        boolean exists = partnerRepository.existsById(request.getPartnerId());
-        if (!exists) {
-            throw new RuntimeException("Partner not found");
-        }
+    // Create Delivery Agent
+    public DeliveryAgentResponse createDeliveryAgent(
+            CreateDeliveryAgentRequest request) {
 
-        boolean vehicleExists = vechicleRepository.existsById(request.getVehicleId());
-        if (!vehicleExists) {
-            throw new RuntimeException("Vehicle not found");
-        }   
-        Optional<Vehicle> vehicle = vechicleRepository.findById(request.getVehicleId());
-        Vehicle veh = vehicle.get();
+        // Check partner exists
+        Partner partner = partnerRepository.findById(request.getPartnerId())
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "Partner not found with ID: " + request.getPartnerId()));
 
+        // Check vehicle exists
+        Vehicle vehicle = vechicleRepository.findById(request.getVehicleId())
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "Vehicle not found with ID: " + request.getVehicleId()));
+
+        // Create delivery agent
         DeliveryAgent deliveryAgent = DeliveryAgent.builder()
-                .partnerId(request.getPartnerId())
-                .vehicleNumber(veh.getVehicleNumber())
+                .partnerId(partner.getId())
+                .vehicleNumber(vehicle.getVehicleNumber())
                 .name(request.getName())
                 .phone(request.getPhone())
                 .status("ACTIVE")
                 .build();
+
         DeliveryAgent savedAgent = deliverRepository.save(deliveryAgent);
+
         return mapToDeliveryAgentResponse(savedAgent);
     }
-    private DeliveryAgentResponse mapToDeliveryAgentResponse(DeliveryAgent deliveryAgent) {
-      return DeliveryAgentResponse.builder()
+
+    // Map DeliveryAgent Entity to DTO
+    private DeliveryAgentResponse mapToDeliveryAgentResponse(
+            DeliveryAgent deliveryAgent) {
+
+        return DeliveryAgentResponse.builder()
                 .id(deliveryAgent.getId())
                 .partnerId(deliveryAgent.getPartnerId())
-                .name(deliveryAgent.getName())         
+                .name(deliveryAgent.getName())
                 .phone(deliveryAgent.getPhone())
                 .status(deliveryAgent.getStatus())
                 .vechicleNumber(deliveryAgent.getVehicleNumber())
                 .build();
     }
 
+    // Create Vehicle
     public VehicleResponse createVechicle(CreateVehicleRequest request) {
-       
-        boolean exists = partnerRepository.existsById(request.getPartnerId());
-        if (!exists) {
-            throw new RuntimeException("Partner not found");
+
+        // Check partner exists
+        Partner partner = partnerRepository.findById(request.getPartnerId())
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "Partner not found with ID: " + request.getPartnerId()));
+
+        // Check duplicate vehicle number
+        if (vechicleRepository.existsByVehicleNumber(request.getVehicleNumber())) {
+            throw new DuplicateResourceException(
+                    "Vehicle number already registered: " + request.getVehicleNumber());
         }
+
+        // Check duplicate registration number
+        if (vechicleRepository.existsByRegistrationNumber(request.getRegistrationNumber())) {
+            throw new DuplicateResourceException(
+                    "Registration number already exists: " + request.getRegistrationNumber());
+        }
+
         Vehicle vehicle = Vehicle.builder()
-                .partnerId(request.getPartnerId())
+                .partnerId(partner.getId())
                 .vehicleNumber(request.getVehicleNumber())
                 .vehicleType(request.getVehicleType())
                 .capacity(request.getCapacity())
@@ -120,11 +155,15 @@ public class PartnerService {
                 .registrationNumber(request.getRegistrationNumber())
                 .status("ACTIVE")
                 .build();
+
         Vehicle savedVehicle = vechicleRepository.save(vehicle);
+
         return mapToVehicleResponse(savedVehicle);
     }
 
+    // Map Vehicle Entity to DTO
     private VehicleResponse mapToVehicleResponse(Vehicle vehicle) {
+
         return VehicleResponse.builder()
                 .id(vehicle.getId())
                 .partnerId(vehicle.getPartnerId())
@@ -137,13 +176,19 @@ public class PartnerService {
                 .build();
     }
 
+    // Check Partner Exists
     public boolean checkPartnerExists(String partnerId) {
         return partnerRepository.existsById(partnerId);
     }
 
+    // Get Partner By ID
     public PartnerResponse getPartnerById(String partnerId) {
-       return partnerRepository.findById(partnerId)
-                .map(this::mapToResponse)
-                .orElse(null);
+
+        Partner partner = partnerRepository.findById(partnerId)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "Partner not found with ID: " + partnerId));
+
+        return mapToResponse(partner);
     }
 }

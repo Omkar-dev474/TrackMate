@@ -39,5 +39,9 @@ public interface User_ProfileRepo extends JpaRepository<User_Profile, Long> {
 
 
     User_Profile findByKeycloakUserid(String keycloakUserid);
+
+
+
+    boolean existsByEmail(String email);
     
 }

@@ -17,5 +17,8 @@ public interface VechicleRepository extends MongoRepository<Vehicle, String> {
    boolean existsByPartnerId(int id);
 
    void deleteByPartnerId(int id);
+   boolean existsByVehicleNumber(String vehicleNumber);
+
+boolean existsByRegistrationNumber(String registrationNumber);
     
 }

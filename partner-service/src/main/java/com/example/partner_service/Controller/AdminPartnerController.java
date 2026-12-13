@@ -1,3 +1,4 @@
+
 package com.example.partner_service.Controller;
 
 import java.util.List;
@@ -19,37 +20,29 @@ import lombok.RequiredArgsConstructor;
 @RequestMapping("/api/admin")
 @RequiredArgsConstructor
 public class AdminPartnerController {
-    
-     private final AdminService adminService;
-     
+
+    private final AdminService adminService;
+
     @GetMapping("/allpartner")
-    public  ResponseEntity<List<PartnerDetailsResponse>>  allPartners(
-        @RequestParam(required = false,defaultValue = "1") int pageNo,
-            @RequestParam(required = false,defaultValue = "10") int pageSize,
-            @RequestParam(required = false,defaultValue = "id") String sortBy,
-            @RequestParam(required = false,defaultValue = "asc") String sortDir,
-            @RequestParam(required = false) String search){
-          try{
-           List<PartnerDetailsResponse> partnerDetailsResponse=adminService.getAllPartners(pageNo, pageSize, sortBy, sortDir, search);
-           if(partnerDetailsResponse!=null){
-            return ResponseEntity.ok(partnerDetailsResponse);
-           }
-           return ResponseEntity.badRequest().build();
-          }catch(Exception e){
-            return ResponseEntity.status(500).build();
-          }
+    public ResponseEntity<List<PartnerDetailsResponse>> allPartners(
+            @RequestParam(defaultValue = "1") int pageNo,
+            @RequestParam(defaultValue = "10") int pageSize,
+            @RequestParam(defaultValue = "id") String sortBy,
+            @RequestParam(defaultValue = "asc") String sortDir,
+            @RequestParam(required = false) String search) {
+
+        List<PartnerDetailsResponse> partners =
+                adminService.getAllPartners(
+                        pageNo, pageSize, sortBy, sortDir, search);
+
+        return ResponseEntity.ok(partners);
     }
 
     @DeleteMapping("/delete/{id}")
-    public ResponseEntity<Boolean> deletePartner(@PathVariable int id){
-         try{
-           Boolean status=adminService.delete(id);
-           if(status){
-            return ResponseEntity.ok(status);
-           }
-           return ResponseEntity.badRequest().build();
-         }catch(Exception e){
-           return ResponseEntity.status(500).build();
-         }
+    public ResponseEntity<Boolean> deletePartner(@PathVariable int id) {
+
+        boolean status = adminService.delete(id);
+
+        return ResponseEntity.ok(status);
     }
 }

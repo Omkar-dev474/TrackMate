@@ -1,9 +1,7 @@
 package com.example.shipments_service.Service;
 
 import java.util.List;
-import java.util.Optional;
 
-//import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
 
 import com.example.shipments_service.Config.PartnerFeginClient;
@@ -13,37 +11,43 @@ import com.example.shipments_service.Config.UserFeignClient;
 import com.example.shipments_service.Dto.CreateShipmentRequest;
 import com.example.shipments_service.Dto.ShipmentResponse;
 import com.example.shipments_service.Dto.ShipmentResponseTracking;
+import com.example.shipments_service.exception.ResourceNotFoundException;
 import com.example.shipments_service.Model.Shipment;
 import com.example.shipments_service.Repository.ShipmentRepository;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class ShipmentService {
 
     private final ShipmentRepository shipmentRepository;
-
     private final UserFeignClient userFeignClient;
-
     private final PartnerFeginClient partnerFeginClient;
 
-    // private final KafkaTemplate<String,ShipmentResponse> kafkatemplate;
+    public ShipmentResponse createShipment(
+            CreateShipmentRequest request, String userId) {
 
-    public ShipmentResponse createShipment(CreateShipmentRequest request, String userId) {
-
+        // Fetch sender details from user-service
         ResponseUserDto senderInfo = userFeignClient.getUserById(userId);
+
         if (senderInfo == null) {
-            throw new RuntimeException("Sender not found");
+            throw new ResourceNotFoundException(
+                    "Sender not found with user ID: " + userId);
         }
 
-        PartnerResponse partnerInfo = partnerFeginClient.getPartnerById(request.getPartnerId());
+        // Fetch partner details from partner-service
+        PartnerResponse partnerInfo =
+                partnerFeginClient.getPartnerById(request.getPartnerId());
+
         if (partnerInfo == null) {
-            throw new RuntimeException("Partner not found");
+            throw new ResourceNotFoundException(
+                    "Partner not found with ID: " + request.getPartnerId());
         }
-        System.out.println(partnerInfo.getEmail() + " " + partnerInfo.getCompanyName());
-        System.out.println(senderInfo.getEmail() + " " + senderInfo.getAddress());
 
+        // Create shipment
         Shipment shipment = Shipment.builder()
                 .trackingNumber("TM" + System.currentTimeMillis())
                 .senderEmail(senderInfo.getEmail())
@@ -63,12 +67,8 @@ public class ShipmentService {
 
         Shipment savedShipment = shipmentRepository.save(shipment);
 
-        // try{
-        // kafkatemplate.send("Shipment-details",mapToShipmentResponseDto(savedShipment));
-        // System.out.println("Kafka details send");
-        // }catch(Exception e){
-        // e.printStackTrace();
-        // }
+        log.info("Shipment created successfully. Tracking number: {}",
+                savedShipment.getTrackingNumber());
 
         return mapToShipmentResponseDto(savedShipment);
     }
@@ -78,38 +78,35 @@ public class ShipmentService {
         return ShipmentResponse.builder()
                 .id(shipment.getId())
                 .trackingNumber(shipment.getTrackingNumber())
-
                 .senderName(shipment.getSenderName())
                 .senderEmail(shipment.getSenderEmail())
                 .senderPhone(shipment.getSenderPhone())
-
                 .partnerEmail(shipment.getPartnerEmail())
                 .deliveryAgentId(shipment.getDeliveryAgentId())
-
                 .receiverName(shipment.getReceiverName())
                 .receiverPhone(shipment.getReceiverPhone())
-
                 .pickupAddress(shipment.getPickupAddress())
                 .deliveryAddress(shipment.getDeliveryAddress())
-
                 .weight(shipment.getWeight())
                 .shipmentType(shipment.getShipmentType())
-
                 .response(shipment.getTracking())
                 .paymentStatus(shipment.getPaymentStatus())
                 .totalItems(shipment.getTotalItems())
-
                 .build();
     }
 
     public ShipmentResponseTracking getShipmentById(String shipmentId) {
+
         Shipment shipment = shipmentRepository.findById(shipmentId)
-                .orElseThrow(() -> new RuntimeException("Shipment not found"));
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Shipment not found with ID: " + shipmentId));
 
         return mapToShipmentResponseTrackingDto(shipment);
     }
 
-    public ShipmentResponseTracking mapToShipmentResponseTrackingDto(Shipment shipment) {
+    public ShipmentResponseTracking mapToShipmentResponseTrackingDto(
+            Shipment shipment) {
+
         return ShipmentResponseTracking.builder()
                 .id(shipment.getId())
                 .trackingNumber(shipment.getTrackingNumber())
@@ -117,22 +114,22 @@ public class ShipmentService {
     }
 
     public ShipmentResponse getShipmentByTracking(String trackingNumber) {
-        Optional<Shipment> ship = shipmentRepository.findByTrackingNumber(trackingNumber);
-        Shipment s = ship.get();
-        if (s == null) {
-            throw new RuntimeException("Shipment not found");
-        }
-        return mapToShipmentResponseDto(s);
 
+        Shipment shipment = shipmentRepository
+                .findByTrackingNumber(trackingNumber)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Shipment not found with tracking number: " + trackingNumber));
+
+        return mapToShipmentResponseDto(shipment);
     }
 
     public List<ShipmentResponse> getloggedInUserShipments(String email) {
 
-        List<Shipment> shipments = shipmentRepository.findBySenderEmail(email);
+        List<Shipment> shipments =
+                shipmentRepository.findBySenderEmail(email);
 
         return shipments.stream()
                 .map(this::mapToShipmentResponseDto)
                 .toList();
     }
-
 }

@@ -27,7 +27,8 @@ public class SecurityConfig {
                                                                 "/api/users/**",
                                                                 "/api/partners/**",
                                                                 "/api/shipments/tracking/**",
-                                                                "/api/tracking/**")
+                                                                "/api/tracking/**",
+                                                        "/admin/**")
                                                 .permitAll()
 
                                                 

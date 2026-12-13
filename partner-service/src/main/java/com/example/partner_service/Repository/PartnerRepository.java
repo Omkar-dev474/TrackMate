@@ -1,5 +1,7 @@
 package com.example.partner_service.Repository;
 
+import java.util.Optional;
+
 import org.springframework.data.domain.Page;
 import org.springframework.data.mongodb.repository.MongoRepository;
 import org.springframework.data.mongodb.repository.Query;
@@ -20,4 +22,7 @@ public interface PartnerRepository extends MongoRepository<Partner, String> {
     boolean existsById(int id);
 
     void deleteById(int id);
+    boolean existsByUserId(String userId);
+
+    Optional<Partner> findById(int id);
 }
